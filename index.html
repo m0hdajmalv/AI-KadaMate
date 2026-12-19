@@ -49,6 +49,7 @@ button{border:0;background:#11b981;color:#062b20;font-weight:bold;cursor:pointer
 <div class="stat"><small>ഇന്നത്തെ തിരിച്ചടവ്</small><strong id="todayPayment">₹0</strong></div>
 <div class="stat"><small>സ്റ്റോക്ക് ഇനങ്ങൾ</small><strong id="totalProducts">0</strong></div>
 <div class="stat"><small>കുറഞ്ഞ സ്റ്റോക്ക്</small><strong id="lowStockCount">0</strong></div>
+<div class="stat"><small>ഇന്നത്തെ വിൽപ്പന</small><strong id="todaySales">₹0</strong></div>
 </div>
 </section>
 <section class="card">
@@ -95,6 +96,11 @@ button{border:0;background:#11b981;color:#062b20;font-weight:bold;cursor:pointer
 <div id="productList"></div>
 </section>
 <section class="card">
+<h2>🧾 ഇന്നത്തെ വിൽപ്പന വിവരങ്ങൾ</h2>
+<p class="muted">സ്റ്റോക്കിൽ നിന്ന് വിൽപ്പന കുറയ്ക്കുമ്പോൾ ഇവിടെ വിൽപ്പനയും രേഖപ്പെടുത്തും.</p>
+<div id="salesList"></div>
+</section>
+<section class="card">
 <h2>ℹ️ പ്രധാന അറിയിപ്പ്</h2>
 <p class="muted">ഇത് ആദ്യത്തെ പ്രോട്ടോടൈപ്പാണ്. വിവരങ്ങൾ ഈ ബ്രൗസറിലെ ഫോണിൽ മാത്രമാണ് സൂക്ഷിക്കുന്നത്. യഥാർത്ഥ കടക്കണക്ക് തുടങ്ങുന്നതിന് മുമ്പ് ക്ലൗഡ് ബാക്കപ്പും സുരക്ഷയും ചേർക്കണം.</p>
 </section>
@@ -115,6 +121,8 @@ function loadArray(key){
 }
 customers=loadArray(CUSTOMER_KEY);
 products=loadArray(PRODUCT_KEY);
+const SALES_KEY="kadamate_sales";
+let sales=loadArray(SALES_KEY);
 
 function money(n){return "₹"+Number(n||0).toLocaleString("en-IN");}
 function balanceOf(c){
@@ -128,6 +136,11 @@ function saveCustomers(){
 function saveProducts(){
   localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));
   showProducts();
+  updateDashboard();
+}
+function saveSales(){
+  localStorage.setItem(SALES_KEY,JSON.stringify(sales));
+  showSales();
   updateDashboard();
 }
 function addCustomer(){
@@ -230,9 +243,53 @@ function changeStock(id,direction){
   const label=direction==="in"?"സ്റ്റോക്കിൽ ചേർക്കുന്ന":"വിൽക്കുന്ന";
   const amount=Number(prompt(p.name+" — "+label+" അളവ് ("+unitNames[p.unit]+")"));
   if(!Number.isFinite(amount)||amount<=0){alert("ശരിയായ അളവ് നൽകുക.");return;}
-  if(direction==="out"&&amount>Number(p.qty)){alert("ഇത്രയും സ്റ്റോക്ക് ലഭ്യമല്ല. നിലവിലുള്ളത്: "+p.qty+" "+unitNames[p.unit]);return;}
-  if(!confirm(p.name+" "+amount+" "+unitNames[p.unit]+" "+(direction==="in"?"സ്റ്റോക്കിൽ ചേർക്കട്ടേ?":"വിൽപ്പനയായി കുറയ്ക്കട്ടേ?")))return;
-  p.qty=Number(p.qty)+(direction==="in"?amount:-amount);saveProducts();
+  if(direction==="out"&&amount>Number(p.qty)){
+    alert("ഇത്രയും സ്റ്റോക്ക് ലഭ്യമല്ല. നിലവിലുള്ളത്: "+p.qty+" "+unitNames[p.unit]);return;
+  }
+  if(direction==="in"){
+    if(!confirm(p.name+" "+amount+" "+unitNames[p.unit]+" സ്റ്റോക്കിൽ ചേർക്കട്ടേ?"))return;
+    p.qty=Number(p.qty)+amount;
+    saveProducts();
+    return;
+  }
+  const total=amount*Number(p.price);
+  if(!confirm(p.name+" "+amount+" "+unitNames[p.unit]+" വിൽക്കട്ടേ?\\nവിൽപ്പന വില: "+money(p.price)+"\\nആകെ വിൽപ്പന: "+money(total)))return;
+  p.qty=Number(p.qty)-amount;
+  sales.push({
+    id:Date.now(),
+    productId:p.id,
+    productName:p.name,
+    qty:amount,
+    unit:p.unit,
+    unitPrice:Number(p.price),
+    total:total,
+    timestamp:Date.now()
+  });
+  localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));
+  localStorage.setItem(SALES_KEY,JSON.stringify(sales));
+  showProducts();
+  showSales();
+  updateDashboard();
+  alert("വിൽപ്പന രേഖപ്പെടുത്തി.");
+}
+function showSales(){
+  const box=document.getElementById("salesList");
+  if(!box)return;
+  box.innerHTML="";
+  const today=new Date().toLocaleDateString("en-CA");
+  const todaySales=sales.filter(s=>new Date(s.timestamp).toLocaleDateString("en-CA")===today);
+  if(!todaySales.length){box.textContent="ഇന്ന് വിൽപ്പന രേഖപ്പെടുത്തിയിട്ടില്ല.";return;}
+  todaySales.slice().reverse().forEach(s=>{
+    const row=document.createElement("div");
+    row.className="customer";
+    const title=document.createElement("strong");
+    title.textContent=s.productName+" — "+s.qty+" "+unitNames[s.unit];
+    const info=document.createElement("span");
+    info.className="muted";
+    info.textContent=money(s.unitPrice)+" വീതം · ആകെ "+money(s.total)+" · "+new Date(s.timestamp).toLocaleTimeString("ml-IN",{hour:"2-digit",minute:"2-digit"});
+    row.append(title,info);
+    box.appendChild(row);
+  });
 }
 function updateDashboard(){
   document.getElementById("totalCustomers").textContent=customers.length;
@@ -247,9 +304,14 @@ function updateDashboard(){
   document.getElementById("todayPayment").textContent=money(payment);
   document.getElementById("totalProducts").textContent=products.length;
   document.getElementById("lowStockCount").textContent=products.filter(p=>Number(p.qty)<=Number(p.minimum)).length;
+  const todaySalesTotal=sales
+    .filter(s=>new Date(s.timestamp).toLocaleDateString("en-CA")===today)
+    .reduce((sum,s)=>sum+Number(s.total||0),0);
+  document.getElementById("todaySales").textContent=money(todaySalesTotal);
 }
 showCustomers();
 showProducts();
+showSales();
 updateDashboard();
 </script>
 </body>
