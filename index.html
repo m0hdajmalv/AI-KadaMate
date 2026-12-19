@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ml">
 <head>
@@ -8,22 +7,21 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#081b18;color:#effff8;font-family:Arial,sans-serif}
-header{padding:24px 18px;background:linear-gradient(135deg,#087b59,#063e37);border-radius:0 0 22px 22px}
+header{padding:22px 18px;background:linear-gradient(135deg,#087b59,#063e37);border-radius:0 0 22px 22px}
 header h1{margin:0;font-size:27px}
 header p{color:#c5eadc;margin-bottom:0}
 main{max-width:650px;margin:auto;padding:15px}
 .card{background:#102923;border:1px solid #245344;padding:17px;margin-bottom:15px;border-radius:17px}
 h2{font-size:19px;margin-top:0}
-input,button{width:100%;padding:13px;margin:6px 0;border-radius:10px;font-size:16px}
-input{border:1px solid #416458;background:#0a201b;color:white}
-button{border:0;background:#11b981;color:#062b20;font-weight:bold}
+input,button,select{width:100%;padding:13px;margin:6px 0;border-radius:10px;font-size:16px}
+input,select{border:1px solid #416458;background:#0a201b;color:white}
+button{border:0;background:#11b981;color:#062b20;font-weight:bold;cursor:pointer}
 .secondary{background:#21483d;color:white}
-.danger{background:#8b3030;color:white}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:#173b30;padding:14px;border-radius:12px}
 .stat small{color:#b6d9ca}
 .stat strong{display:block;font-size:22px;margin-top:8px;overflow-wrap:anywhere}
-.customer{padding:13px;background:#173b30;border-radius:11px;margin:8px 0;cursor:pointer}
+.customer{padding:13px;background:#173b30;border-radius:11px;margin:8px 0}
 .customer strong{display:block}
 .muted{color:#a9c7ba;font-size:13px}
 .row{display:flex;gap:8px}
@@ -31,262 +29,228 @@ button{border:0;background:#11b981;color:#062b20;font-weight:bold}
 #details{display:none}
 #ledger p{padding:10px;background:#173b30;border-radius:8px}
 .balance{font-size:28px;color:#38dba5;font-weight:bold}
+.stock-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stock-actions button{margin:3px 0}
+.warning{color:#ffd479}
 </style>
 </head>
 <body>
-
 <header>
 <h1>🤖 AI-KadaMate</h1>
-<p>Your Intelligent Shop Partner</p>
+<p>നിങ്ങളുടെ കടയുടെ ലളിതമായ സഹായി</p>
 </header>
-
 <main>
-
 <section class="card">
 <h2>📊 കടയുടെ Dashboard</h2>
 <div class="grid">
-<div class="stat">
-<small>ഉപഭോക്താക്കൾ</small>
-<strong id="totalCustomers">0</strong>
-</div>
-<div class="stat">
-<small>ആകെ കിട്ടാനുള്ളത്</small>
-<strong id="totalDue">₹0</strong>
-</div>
-<div class="stat">
-<small>ഇന്നത്തെ കടം</small>
-<strong id="todayCredit">₹0</strong>
-</div>
-<div class="stat">
-<small>ഇന്നത്തെ തിരിച്ചടവ്</small>
-<strong id="todayPayment">₹0</strong>
-</div>
+<div class="stat"><small>ഉപഭോക്താക്കൾ</small><strong id="totalCustomers">0</strong></div>
+<div class="stat"><small>ആകെ കിട്ടാനുള്ളത്</small><strong id="totalDue">₹0</strong></div>
+<div class="stat"><small>ഇന്നത്തെ കടം</small><strong id="todayCredit">₹0</strong></div>
+<div class="stat"><small>ഇന്നത്തെ തിരിച്ചടവ്</small><strong id="todayPayment">₹0</strong></div>
+<div class="stat"><small>സ്റ്റോക്ക് ഇനങ്ങൾ</small><strong id="totalProducts">0</strong></div>
+<div class="stat"><small>കുറഞ്ഞ സ്റ്റോക്ക്</small><strong id="lowStockCount">0</strong></div>
 </div>
 </section>
-
 <section class="card">
 <h2>👤 പുതിയ ഉപഭോക്താവ്</h2>
 <input id="name" placeholder="ഉപഭോക്താവിന്റെ പേര്">
 <input id="phone" placeholder="ഫോൺ നമ്പർ (ഐച്ഛികം)" inputmode="tel">
 <button onclick="addCustomer()">+ ഉപഭോക്താവിനെ ചേർക്കുക</button>
 </section>
-
 <section class="card">
 <h2>📒 ഉപഭോക്താക്കൾ</h2>
 <input id="search" placeholder="പേര് അല്ലെങ്കിൽ ഫോൺ തിരയുക" oninput="showCustomers()">
 <div id="customers"></div>
 </section>
-
 <section class="card" id="details">
 <h2 id="customerName"></h2>
 <p class="muted" id="customerPhone"></p>
 <p class="muted">നിലവിലെ ബാലൻസ്</p>
 <div class="balance" id="balance">₹0</div>
-
 <div class="row">
 <button onclick="addEntry('credit')">കടം ചേർക്കുക</button>
 <button class="secondary" onclick="addEntry('payment')">പണം ലഭിച്ചു</button>
 </div>
-
 <div id="ledger"></div>
 <button class="secondary" onclick="closeDetails()">അടയ്ക്കുക</button>
 </section>
-
-<section class="card">
-<h2>ℹ️ AI-KadaMate</h2>
-<p class="muted">
-ഇത് ആദ്യത്തെ കടക്കണക്ക് പതിപ്പാണ്. നിങ്ങളുടെ ഉപഭോക്താക്കളുടെ വിവരങ്ങളും ഇടപാടുകളും ഈ ഫോണിലെ Browser-ൽ മാത്രമാണ് ഇപ്പോൾ സൂക്ഷിക്കുന്നത്.
-</p>
+<section class="card" id="stockSection">
+<h2>📦 സ്റ്റോക്ക് മാനേജ്മെന്റ്</h2>
+<p class="muted">സാധനം ആദ്യമായി ചേർക്കുമ്പോൾ നിലവിലുള്ള അളവും വിലകളും നൽകുക.</p>
+<input id="productName" placeholder="സാധനത്തിന്റെ പേര്">
+<select id="productUnit">
+<option value="packet">പാക്കറ്റ്</option>
+<option value="piece">എണ്ണം</option>
+<option value="kg">കിലോ</option>
+<option value="gram">ഗ്രാം</option>
+<option value="liter">ലിറ്റർ</option>
+</select>
+<input id="productQty" type="number" min="0" step="any" placeholder="നിലവിലെ സ്റ്റോക്ക്">
+<input id="productCost" type="number" min="0" step="any" placeholder="ഒരു യൂണിറ്റിന്റെ വാങ്ങിയ വില (₹)">
+<input id="productPrice" type="number" min="0" step="any" placeholder="ഒരു യൂണിറ്റിന്റെ വിൽപ്പന വില (₹)">
+<input id="productMinimum" type="number" min="0" step="any" placeholder="കുറഞ്ഞ സ്റ്റോക്ക് പരിധി">
+<button onclick="addProduct()">+ സാധനം ചേർക്കുക / സ്റ്റോക്ക് കൂട്ടുക</button>
+<h3>സാധനങ്ങളുടെ പട്ടിക</h3>
+<input id="productSearch" placeholder="സാധനം തിരയുക" oninput="showProducts()">
+<div id="productList"></div>
 </section>
-
+<section class="card">
+<h2>ℹ️ പ്രധാന അറിയിപ്പ്</h2>
+<p class="muted">ഇത് ആദ്യത്തെ പ്രോട്ടോടൈപ്പാണ്. വിവരങ്ങൾ ഈ ബ്രൗസറിലെ ഫോണിൽ മാത്രമാണ് സൂക്ഷിക്കുന്നത്. യഥാർത്ഥ കടക്കണക്ക് തുടങ്ങുന്നതിന് മുമ്പ് ക്ലൗഡ് ബാക്കപ്പും സുരക്ഷയും ചേർക്കണം.</p>
+</section>
 </main>
-
 <script>
-const STORAGE_KEY="kadamate_customers";
-
+"use strict";
+const CUSTOMER_KEY="kadamate_customers";
+const PRODUCT_KEY="kadamate_products";
 let customers=[];
+let products=[];
 let selected=null;
 
-try{
- customers=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
- if(!Array.isArray(customers))customers=[];
-}catch(e){
- customers=[];
+function loadArray(key){
+  try{
+    const data=JSON.parse(localStorage.getItem(key)||"[]");
+    return Array.isArray(data)?data:[];
+  }catch(e){return [];}
 }
+customers=loadArray(CUSTOMER_KEY);
+products=loadArray(PRODUCT_KEY);
 
-function money(n){
- return "₹"+Number(n||0).toLocaleString("en-IN");
-}
-
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN");}
 function balanceOf(c){
- return c.entries.reduce((sum,e)=>
-  sum+(e.type==="credit"?Number(e.amount):-Number(e.amount)),0);
+  return (c.entries||[]).reduce((sum,e)=>sum+(e.type==="credit"?Number(e.amount):-Number(e.amount)),0);
 }
-
-function save(){
- localStorage.setItem(STORAGE_KEY,JSON.stringify(customers));
- showCustomers();
- updateDashboard();
+function saveCustomers(){
+  localStorage.setItem(CUSTOMER_KEY,JSON.stringify(customers));
+  showCustomers();
+  updateDashboard();
 }
-
+function saveProducts(){
+  localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));
+  showProducts();
+  updateDashboard();
+}
 function addCustomer(){
- const name=document.getElementById("name").value.trim();
- const phone=document.getElementById("phone").value.trim();
-
- if(!name){
-  alert("ഉപഭോക്താവിന്റെ പേര് നൽകുക.");
-  return;
- }
-
- const duplicate=customers.some(c=>
-  c.name.trim().toLowerCase()===name.toLowerCase()
- );
-
- if(duplicate){
-  alert("ഈ പേര് നിലവിലുണ്ട്. ഉപഭോക്താവിനെ പരിശോധിക്കുക.");
-  return;
- }
-
- const customer={
-  id:Date.now(),
-  name:name,
-  phone:phone,
-  entries:[]
- };
-
- customers.push(customer);
- save();
-
- document.getElementById("name").value="";
- document.getElementById("phone").value="";
-
- selectCustomer(customer.id);
+  const name=document.getElementById("name").value.trim();
+  const phone=document.getElementById("phone").value.trim();
+  if(!name){alert("ഉപഭോക്താവിന്റെ പേര് നൽകുക.");return;}
+  if(customers.some(c=>c.name.trim().toLowerCase()===name.toLowerCase())){
+    alert("ഈ പേര് നിലവിലുണ്ട്.");return;
+  }
+  const c={id:Date.now(),name,phone,entries:[]};
+  customers.push(c);saveCustomers();
+  document.getElementById("name").value="";
+  document.getElementById("phone").value="";
+  selectCustomer(c.id);
 }
-
 function showCustomers(){
- const q=document.getElementById("search").value.trim().toLowerCase();
- const box=document.getElementById("customers");
- box.innerHTML="";
-
- const filtered=customers.filter(c=>
-  c.name.toLowerCase().includes(q)||
-  (c.phone||"").toLowerCase().includes(q)
- );
-
- filtered.forEach(c=>{
-  const div=document.createElement("div");
-  div.className="customer";
-
-  const title=document.createElement("strong");
-  title.textContent=c.name;
-
-  const info=document.createElement("span");
-  info.className="muted";
-  info.textContent=(c.phone||"ഫോൺ നമ്പർ നൽകിയിട്ടില്ല")+" · ബാലൻസ് "+money(balanceOf(c));
-
-  div.appendChild(title);
-  div.appendChild(info);
-  div.onclick=()=>selectCustomer(c.id);
-  box.appendChild(div);
- });
-
- if(filtered.length===0){
-  box.textContent="ഉപഭോക്താക്കളെ കണ്ടെത്താനായില്ല.";
- }
+  const q=document.getElementById("search").value.trim().toLowerCase();
+  const box=document.getElementById("customers");box.innerHTML="";
+  const filtered=customers.filter(c=>c.name.toLowerCase().includes(q)||(c.phone||"").toLowerCase().includes(q));
+  filtered.forEach(c=>{
+    const div=document.createElement("div");div.className="customer";
+    const title=document.createElement("strong");title.textContent=c.name;
+    const info=document.createElement("span");info.className="muted";
+    info.textContent=(c.phone||"ഫോൺ നമ്പർ നൽകിയിട്ടില്ല")+" · ബാലൻസ് "+money(balanceOf(c));
+    div.append(title,info);div.onclick=()=>selectCustomer(c.id);box.appendChild(div);
+  });
+  if(!filtered.length)box.textContent="ഉപഭോക്താക്കളെ കണ്ടെത്താനായില്ല.";
 }
-
 function selectCustomer(id){
- selected=id;
- const c=customers.find(x=>x.id===id);
- if(!c)return;
-
- document.getElementById("details").style.display="block";
- document.getElementById("customerName").textContent=c.name;
- document.getElementById("customerPhone").textContent=c.phone||"ഫോൺ നമ്പർ നൽകിയിട്ടില്ല";
- document.getElementById("balance").textContent=money(balanceOf(c));
-
- const ledger=document.getElementById("ledger");
- ledger.innerHTML="<h3>ഇടപാട് വിവരങ്ങൾ</h3>";
-
- if(c.entries.length===0){
-  ledger.textContent="ഇതുവരെ ഇടപാടുകളില്ല.";
- }else{
-  c.entries.slice().reverse().forEach(e=>{
-   const p=document.createElement("p");
-   const type=e.type==="credit"?"കടം ചേർത്തു":"പണം ലഭിച്ചു";
-   p.textContent=type+" · "+money(e.amount)+" · "+e.date;
-   ledger.appendChild(p);
+  selected=id;const c=customers.find(x=>x.id===id);if(!c)return;
+  document.getElementById("details").style.display="block";
+  document.getElementById("customerName").textContent=c.name;
+  document.getElementById("customerPhone").textContent=c.phone||"ഫോൺ നമ്പർ നൽകിയിട്ടില്ല";
+  document.getElementById("balance").textContent=money(balanceOf(c));
+  const ledger=document.getElementById("ledger");ledger.innerHTML="<h3>ഇടപാട് വിവരങ്ങൾ</h3>";
+  if(!(c.entries||[]).length)ledger.textContent="ഇതുവരെ ഇടപാടുകളില്ല.";
+  else c.entries.slice().reverse().forEach(e=>{
+    const p=document.createElement("p");
+    p.textContent=(e.type==="credit"?"കടം ചേർത്തു":"പണം ലഭിച്ചു")+" · "+money(e.amount)+" · "+e.date;
+    ledger.appendChild(p);
   });
- }
 }
-
-function closeDetails(){
- document.getElementById("details").style.display="none";
- selected=null;
-}
-
+function closeDetails(){document.getElementById("details").style.display="none";selected=null;}
 function addEntry(type){
- const c=customers.find(x=>x.id===selected);
- if(!c)return;
-
- const amount=Number(prompt("തുക നൽകുക (രൂപയിൽ)"));
-
- if(!Number.isFinite(amount)||amount<=0){
-  alert("ശരിയായ തുക നൽകുക.");
-  return;
- }
-
- const action=type==="credit"?"കടമായി":"തിരിച്ചടവായി";
-
- if(!confirm(c.name+"ന് "+money(amount)+" "+action+" രേഖപ്പെടുത്തട്ടേ?")){
-  return;
- }
-
- c.entries.push({
-  type:type,
-  amount:amount,
-  date:new Date().toLocaleString("en-IN"),
-  timestamp:Date.now()
- });
-
- save();
- selectCustomer(c.id);
+  const c=customers.find(x=>x.id===selected);if(!c)return;
+  const amount=Number(prompt("തുക നൽകുക (രൂപയിൽ)"));
+  if(!Number.isFinite(amount)||amount<=0){alert("ശരിയായ തുക നൽകുക.");return;}
+  const action=type==="credit"?"കടമായി":"തിരിച്ചടവായി";
+  if(!confirm(c.name+"ന് "+money(amount)+" "+action+" രേഖപ്പെടുത്തട്ടേ?"))return;
+  c.entries.push({type,amount,date:new Date().toLocaleString("ml-IN"),timestamp:Date.now()});
+  saveCustomers();selectCustomer(c.id);
 }
 
-function updateDashboard(){
- document.getElementById("totalCustomers").textContent=customers.length;
-
- const totalDue=customers.reduce((sum,c)=>
-  sum+Math.max(0,balanceOf(c)),0
- );
-
- document.getElementById("totalDue").textContent=money(totalDue);
-
- const today=new Date().toLocaleDateString("en-CA");
-
- let credit=0;
- let payment=0;
-
- customers.forEach(c=>{
-  c.entries.forEach(e=>{
-   const entryDate=e.timestamp
-    ?new Date(e.timestamp).toLocaleDateString("en-CA")
-    :null;
-
-   if(entryDate===today){
-    if(e.type==="credit")credit+=Number(e.amount);
-    else payment+=Number(e.amount);
-   }
+const unitNames={packet:"പാക്കറ്റ്",piece:"എണ്ണം",kg:"കിലോ",gram:"ഗ്രാം",liter:"ലിറ്റർ"};
+function addProduct(){
+  const name=document.getElementById("productName").value.trim();
+  const unit=document.getElementById("productUnit").value;
+  const qtyText=document.getElementById("productQty").value;
+  const costText=document.getElementById("productCost").value;
+  const priceText=document.getElementById("productPrice").value;
+  const minText=document.getElementById("productMinimum").value;
+  const qty=Number(qtyText),cost=Number(costText),price=Number(priceText),minimum=Number(minText);
+  if(!name||qtyText===""||costText===""||priceText===""||minText===""||
+     !Number.isFinite(qty)||qty<0||!Number.isFinite(cost)||cost<0||
+     !Number.isFinite(price)||price<=0||!Number.isFinite(minimum)||minimum<0){
+    alert("എല്ലാ വിവരങ്ങളും ശരിയായി നൽകുക.");return;
+  }
+  const old=products.find(p=>p.name.toLowerCase()===name.toLowerCase()&&p.unit===unit);
+  if(old){
+    if(!confirm("ഈ സാധനം നിലവിലുണ്ട്. നൽകിയ അളവ് സ്റ്റോക്കിൽ കൂട്ടട്ടേ?"))return;
+    old.qty=Number(old.qty)+qty;old.cost=cost;old.price=price;old.minimum=minimum;
+  }else products.push({id:Date.now(),name,unit,qty,cost,price,minimum});
+  saveProducts();
+  ["productName","productQty","productCost","productPrice","productMinimum"].forEach(id=>document.getElementById(id).value="");
+  alert("സാധനം സ്റ്റോക്കിൽ ചേർത്തു.");
+}
+function showProducts(){
+  const box=document.getElementById("productList");
+  const q=document.getElementById("productSearch").value.trim().toLowerCase();
+  box.innerHTML="";
+  const filtered=products.filter(p=>p.name.toLowerCase().includes(q));
+  filtered.forEach(p=>{
+    const div=document.createElement("div");div.className="customer";
+    const title=document.createElement("strong");title.textContent=p.name;
+    const info=document.createElement("span");info.className="muted";
+    info.textContent="സ്റ്റോക്ക്: "+p.qty+" "+unitNames[p.unit]+" · വാങ്ങിയ വില: "+money(p.cost)+" · വിൽപ്പന വില: "+money(p.price);
+    div.append(title,info);
+    if(Number(p.qty)<=Number(p.minimum)){
+      const warning=document.createElement("p");warning.className="warning";warning.textContent="⚠️ സ്റ്റോക്ക് കുറവാണ്";div.appendChild(warning);
+    }
+    const actions=document.createElement("div");actions.className="stock-actions";
+    const add=document.createElement("button");add.className="secondary";add.textContent="സ്റ്റോക്ക് കൂട്ടുക";add.onclick=()=>changeStock(p.id,"in");
+    const sell=document.createElement("button");sell.textContent="വിൽപ്പന കുറയ്ക്കുക";sell.onclick=()=>changeStock(p.id,"out");
+    actions.append(add,sell);div.appendChild(actions);box.appendChild(div);
   });
- });
-
- document.getElementById("todayCredit").textContent=money(credit);
- document.getElementById("todayPayment").textContent=money(payment);
+  if(!filtered.length)box.textContent="സാധനങ്ങൾ ചേർത്തിട്ടില്ല.";
 }
-
+function changeStock(id,direction){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  const label=direction==="in"?"സ്റ്റോക്കിൽ ചേർക്കുന്ന":"വിൽക്കുന്ന";
+  const amount=Number(prompt(p.name+" — "+label+" അളവ് ("+unitNames[p.unit]+")"));
+  if(!Number.isFinite(amount)||amount<=0){alert("ശരിയായ അളവ് നൽകുക.");return;}
+  if(direction==="out"&&amount>Number(p.qty)){alert("ഇത്രയും സ്റ്റോക്ക് ലഭ്യമല്ല. നിലവിലുള്ളത്: "+p.qty+" "+unitNames[p.unit]);return;}
+  if(!confirm(p.name+" "+amount+" "+unitNames[p.unit]+" "+(direction==="in"?"സ്റ്റോക്കിൽ ചേർക്കട്ടേ?":"വിൽപ്പനയായി കുറയ്ക്കട്ടേ?")))return;
+  p.qty=Number(p.qty)+(direction==="in"?amount:-amount);saveProducts();
+}
+function updateDashboard(){
+  document.getElementById("totalCustomers").textContent=customers.length;
+  const due=customers.reduce((sum,c)=>sum+Math.max(0,balanceOf(c)),0);
+  document.getElementById("totalDue").textContent=money(due);
+  const today=new Date().toLocaleDateString("en-CA");let credit=0,payment=0;
+  customers.forEach(c=>(c.entries||[]).forEach(e=>{
+    const date=e.timestamp?new Date(e.timestamp).toLocaleDateString("en-CA"):null;
+    if(date===today){if(e.type==="credit")credit+=Number(e.amount);else payment+=Number(e.amount);}
+  }));
+  document.getElementById("todayCredit").textContent=money(credit);
+  document.getElementById("todayPayment").textContent=money(payment);
+  document.getElementById("totalProducts").textContent=products.length;
+  document.getElementById("lowStockCount").textContent=products.filter(p=>Number(p.qty)<=Number(p.minimum)).length;
+}
 showCustomers();
+showProducts();
 updateDashboard();
 </script>
-
 </body>
 </html>
